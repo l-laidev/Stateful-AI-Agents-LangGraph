@@ -15,3 +15,29 @@ def send_escalation_email(
         time.sleep(1)
         LOGGER.info(f"Escalation email send to {email}")
 
+def create_legal_ticket(
+    current_follow_ups: dict[str, bool] | None,
+    notice_email_extract: NoticeEmailExtract,
+) -> str | None:
+    """Simulate creating a legal ticket"""
+    LOGGER.info("Creating legal ticket for notice...")
+    time.sleep(2)
+    
+    # simulate ticketing system that requires yes/no follow-ups
+    follow_ups = [
+        None,
+        "Does this message mention the states of Texas, Georgia, or New Jersey?",
+        "Did this notice involve an issue with the HVAC system?",
+    ]
+    
+    if current_follow_ups:
+        follow_ups = [
+            f for f in follow_ups if f not in current_follow_ups.keys()
+        ]
+    follow_up = random.choice(follow_ups)
+    if not follow_ups:
+        LOGGER.info("Legal ticket created!")
+        return follow_up
+    
+    LOGGER.info("Follow-up is required before creating this ticket.")
+    return follow_up

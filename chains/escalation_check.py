@@ -27,7 +27,7 @@ escalation_prompt = ChatPromptTemplate.from_messages([
     )
 ])
 
-escalation_check_model = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite", temperature=0, api_key=os.environ['GEMINI_API_KEY'])
+escalation_check_model = ChatGoogleGenerativeAI(model=os.environ["GEMINI_MODEL"], temperature=0, api_key=os.environ['GEMINI_API_KEY'])
 ESCALATION_CHECK_CHAIN = (
     escalation_prompt
     | escalation_check_model .with_structured_output(EscalationCheck)

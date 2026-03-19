@@ -24,7 +24,7 @@ binary_question_prompt = ChatPromptTemplate.from_messages([
     )
 ])
 
-binary_question_model = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite", temperature=0, api_key=os.environ['GEMINI_API_KEY'])
+binary_question_model = ChatGoogleGenerativeAI(model=os.environ["GEMINI_MODEL"], temperature=0, api_key=os.environ['GEMINI_API_KEY'])
 BINARY_QUESTION_CHAIN = (
     binary_question_prompt
     | binary_question_model.with_structured_output(BinaryAnswer)

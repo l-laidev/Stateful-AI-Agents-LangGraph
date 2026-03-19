@@ -100,7 +100,7 @@ tools = [
     determine_email_action,
 ]
 tool_node = ToolNode(tools)
-EMAIL_AGENT_MODEL = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite", temperature=0, api_key=os.environ['GEMINI_API_KEY'])\
+EMAIL_AGENT_MODEL = ChatGoogleGenerativeAI(model=os.environ["GEMINI_MODEL"], temperature=0, api_key=os.environ['GEMINI_API_KEY'])\
     .bind_tools(tools)
 
 

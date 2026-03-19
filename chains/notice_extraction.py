@@ -3,6 +3,10 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel, Field, computed_field
 
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
 
 class NoticeEmailExtract(BaseModel):
     date_of_notice_str: str | None = Field(
@@ -72,7 +76,7 @@ class NoticeEmailExtract(BaseModel):
 
 info_parse_prompt = ChatPromptTemplate.from_messages([
     (
-        "system",
+        "human",
         """
         Parse the date of notice, sending entity name, sending entity phone, 
         sending entity email, project id, site location, violation type,
@@ -84,12 +88,12 @@ info_parse_prompt = ChatPromptTemplate.from_messages([
         Here's the notice message:
         
         {message}
-        """,
+        """
     )
 ])
 
-notice_parser_model = ChatGoogleGenerativeAI(model="gemini-3-flash-lite", temperature=0)
+notice_parser_model = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite", temperature=0, api_key=os.environ['GEMINI_API_KEY'])
 NOTICE_PARSER_CHAIN = (
     info_parse_prompt
-    | notice_parser_model.with_structured_output(NoticeEmailExtract)
+    | notice_parser_model.with_structured_output(NoticeEmailExtract.model_json_schema())
 )

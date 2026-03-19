@@ -95,5 +95,5 @@ info_parse_prompt = ChatPromptTemplate.from_messages([
 notice_parser_model = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite", temperature=0, api_key=os.environ['GEMINI_API_KEY'])
 NOTICE_PARSER_CHAIN = (
     info_parse_prompt
-    | notice_parser_model.with_structured_output(NoticeEmailExtract.model_json_schema())
+    | notice_parser_model.with_structured_output(NoticeEmailExtract)
 )

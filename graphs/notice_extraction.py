@@ -4,6 +4,7 @@ from chains.notice_extraction import NOTICE_PARSER_CHAIN, NoticeEmailExtract
 from langgraph.graph import END, START, StateGraph
 from pydantic import EmailStr
 from utils.logging_config import LOGGER
+from utils.graph_utils import send_escalation_email, create_legal_ticket
 
 
 class GraphState(TypedDict):
@@ -15,6 +16,7 @@ class GraphState(TypedDict):
     escalation_emails: list[EmailStr] | None
     follow_ups: dict[str, bool] | None
     current_follow_up: str | None
+
 
 def parse_notice_message_node(state: GraphState) -> GraphState:
     """Use the notice parser chain to extract fields from the notice"""
@@ -38,6 +40,22 @@ def check_escalation_status_node(state: GraphState) -> GraphState:
         or state["notice_email_extract"].max_potential_fine >= state["escalation_dollar_criteria"]
     )
     
+    return state
+
+def send_escalation_email_node(state: GraphState) -> GraphState:
+    """Send escalation emails"""
+    send_escalation_email(
+        notice_email_extract=state["notice_email_extract"],
+        escalation_emails=state["escalation_emails"],
+    )
+    return state
+
+def create_legal_ticket_node(state: GraphState) -> GraphState:
+    """Create a legal ticket"""
+    state["current_follow_up"] = create_legal_ticket(
+        current_follow_ups=state.get("follow_ups"),
+        notice_email_extract=state["notice_email_extract"],
+    )
     return state
 
 

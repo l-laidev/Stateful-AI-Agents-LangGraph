@@ -118,7 +118,7 @@ def route_agent_graph_edge(state: MessagesState) -> str:
 
 workflow = StateGraph(MessagesState)
 workflow.add_node("email_agent", call_agent_model_node)
-workflow("email_tools", tool_node)
+workflow.add_node("email_tools", tool_node)
 
 workflow.add_edge(START, "email_agent")
 workflow.add_conditional_edges(

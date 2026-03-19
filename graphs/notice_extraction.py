@@ -16,4 +16,37 @@ class GraphState(TypedDict):
     follow_ups: dict[str, bool] | None
     current_follow_up: str | None
 
+def parse_notice_message_node(state: GraphState) -> GraphState:
+    """Use the notice parser chain to extract fields from the notice"""
+    LOGGER.info("Parsing notice...")
+    
+    state["notice_email_extract"] = NOTICE_PARSER_CHAIN.invoke({"message": state["notice_message"]})
+    
+    return state
+
+def check_escalation_status_node(state: GraphState) -> GraphState:
+    """Determine whether a notice needs escalation"""
+    LOGGER.info("Determining escalation status...")
+    
+    text_check = ESCALATION_CHECK_CHAIN.invoke({
+        "escalation_criteria": state["escalation_text_criteria"],
+        "message": state["notice_message"]
+    }).needs_escalation
+    
+    state["requires_escalation"] = (
+        text_check
+        or state["notice_email_extract"].max_potential_fine >= state["escalation_dollar_criteria"]
+    )
+    
+    return state
+
+
 workflow = StateGraph(GraphState)
+workflow.add_node("parse_notice_message", parse_notice_message_node)
+workflow.add_node("check_escalation_status", check_escalation_status_node)
+
+workflow.add_edge(START, "parse_notice_message")
+workflow.add_edge("parse_notice_message", "check_escalation_status")
+workflow.add_edge("check_escalation_status", END)
+
+NOTICE_EXTRACTION_GRAPH = workflow.compile()

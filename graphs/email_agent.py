@@ -8,6 +8,10 @@ from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
 from utils.logging_config import LOGGER
 
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
 
 @tool
 def forward_email(email_message: str, send_to_email: str) -> bool:
@@ -88,3 +92,25 @@ def determine_email_action(email: str) -> str:
     and it@company.com.
     """
 
+
+tools = [
+    forward_email,
+    send_wrong_email_notification_to_sender,
+    extract_notice_data,
+    determine_email_action,
+]
+tool_node = ToolNode(tools)
+EMAIL_AGENT_MODEL = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite", temperature=0, api_key=os.environ['GEMINI_API_KEY'])\
+    .bind_tools(tools)
+
+
+def call_agent_model_node(state: MessagesState) -> dict[str, list[AIMessage]]:
+    """Call the email agent model"""
+    return {"messages": [EMAIL_AGENT_MODEL.invoke(state["messages"])]}
+
+def route_agent_graph_edge(state: MessagesState) -> str:
+    """Determine whether to call more tools or exit"""
+    last_message = state["messages"][-1]
+    if last_message.tool_calls:
+        return "email_tools"
+    return END

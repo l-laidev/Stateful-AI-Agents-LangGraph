@@ -58,13 +58,33 @@ def create_legal_ticket_node(state: GraphState) -> GraphState:
     )
     return state
 
+def route_escalation_status_edge(state: GraphState) -> GraphState:
+    """Determine whether to send an escalation email or create a legal ticket"""
+    if state["requires_escalation"]:
+        LOGGER.info("Escalation needed!")
+        return "send_escalation_email"
+    
+    LOGGER.info("No escalation needed.")
+    return "create_legal_ticket"
+
 
 workflow = StateGraph(GraphState)
 workflow.add_node("parse_notice_message", parse_notice_message_node)
 workflow.add_node("check_escalation_status", check_escalation_status_node)
+workflow.add_node("send_escalation_email", send_escalation_email_node)
+workflow.add_node("create_legal_ticket", create_legal_ticket_node)
 
 workflow.add_edge(START, "parse_notice_message")
 workflow.add_edge("parse_notice_message", "check_escalation_status")
-workflow.add_edge("check_escalation_status", END)
+workflow.add_conditional_edges(
+    "check_escalation_status",
+    route_escalation_status_edge,
+    {
+        "send_escalation_email": "send_escalation_email",
+        "create_legal_ticket": "create_legal_ticket",
+    }    
+)
+workflow.add_edge("send_escalation_email", "create_legal_ticket")
+workflow.add_edge("create_legal_ticket", END)
 
 NOTICE_EXTRACTION_GRAPH = workflow.compile()

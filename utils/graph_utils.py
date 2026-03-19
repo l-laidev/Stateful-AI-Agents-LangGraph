@@ -35,7 +35,7 @@ def create_legal_ticket(
             f for f in follow_ups if f not in current_follow_ups.keys()
         ]
     follow_up = random.choice(follow_ups)
-    if not follow_ups:
+    if not follow_up:
         LOGGER.info("Legal ticket created!")
         return follow_up
     

@@ -68,3 +68,22 @@ class NoticeEmailExtract(BaseModel):
     @property
     def compliance_deadline(self) -> date | None:
         return self._convert_string_to_date(self.compliance_deadline_str)
+
+
+info_parse_prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        """
+        Parse the date of notice, sending entity name, sending entity phone, 
+        sending entity email, project id, site location, violation type,
+        required changes, compliance deadline, and maximum potential fine.
+        If any of the fields are not present, do not populate them.
+        Try to cast dates into the YYYY-mm-dd format.
+        Do not populate fields if they are not present in the message.
+        
+        Here's the notice message:
+        
+        {message}
+        """,
+    )
+])
